@@ -1,0 +1,61 @@
+# Builds the web app and publishes it to GitHub Pages on every push to main.
+# One-time setup: repository Settings → Pages → Source: "GitHub Actions".
+name: Deploy web app to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: cargo-bins/cargo-binstall@main
+
+      # Keep in step with the `dioxus` version in Cargo.lock.
+      - name: Install Dioxus CLI
+        run: cargo binstall -y --force dioxus-cli@0.7.10
+
+      - name: Build web app
+        working-directory: crates/app
+        # Served from https://<user>.github.io/<repo>/
+        run: dx build --platform web --release --base-path ${{ github.event.repository.name }}
+
+      - name: Prepare for Pages
+        run: |
+          OUT=target/dx/apparatus-app/release/web/public
+          # Pages serves 404.html for unknown paths, so deep links like /trend/funkot load the app.
+          cp "$OUT/index.html" "$OUT/404.html"
+          touch "$OUT/.nojekyll"
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: target/dx/apparatus-app/release/web/public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

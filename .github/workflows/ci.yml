@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: apparatus
+          POSTGRES_PASSWORD: apparatus
+          POSTGRES_DB: apparatus
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U apparatus"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://apparatus:apparatus@localhost:5432/apparatus
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Test core, server, ingest (incl. PostgreSQL)
+        run: cargo test --workspace --exclude apparatus-app
+
+      - name: Check web app compiles to wasm
+        run: cargo check -p apparatus-app --target wasm32-unknown-unknown

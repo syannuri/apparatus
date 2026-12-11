@@ -2,6 +2,9 @@
 
 > Trend intelligence for people who leave before it gets popular.
 
+**Live web app:** https://syannuri.github.io/apparatus/ — static build on GitHub Pages,
+running offline on the embedded dataset (no API / database there).
+
 AppAratus tracks fashion, music, art, culture and subculture month by month —
 from the first basement show to the fast-fashion rack — and tells you whether a
 signal is still worth following or already sold out. English UI, editorial /
@@ -175,6 +178,17 @@ Production web build served by the API on one port:
 cd crates/app && dx build --platform web --release && cd ../..
 APPARATUS_STATIC=target/dx/apparatus-app/release/web/public cargo run -p apparatus-server --release
 ```
+
+### Deployment
+
+- **GitHub Pages** (`.github/workflows/pages.yml`): every push to `main` builds the
+  web app with `--base-path <repo>` and publishes it. One-time setup:
+  *Settings → Pages → Source: GitHub Actions*. `404.html` is a copy of
+  `index.html` so deep links such as `/apparatus/trend/funkot` work.
+- **CI** (`.github/workflows/ci.yml`): runs all tests against a PostgreSQL
+  service container and checks the app compiles to wasm.
+- The API server + PostgreSQL need a host that runs containers or binaries
+  (Render, Fly.io, Railway, a VPS). Point the app at it with `APPARATUS_API` at build time.
 
 Mobile (needs Android SDK/NDK or Xcode on your machine):
 
