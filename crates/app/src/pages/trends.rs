@@ -1,7 +1,7 @@
 use crate::components::*;
 use crate::store::use_engine;
 use dioxus::prelude::*;
-use undercurrent_core::{Domain, SortKey, Stage, TrendQuery};
+use apparatus_core::{Domain, SortKey, Stage, TrendQuery};
 
 const SORTS: [(SortKey, &str); 4] = [
     (SortKey::Underground, "Underground"),

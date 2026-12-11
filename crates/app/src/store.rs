@@ -1,13 +1,13 @@
 //! App state: an analysed dataset, embedded by default (offline-first) and
-//! optionally replaced by a fresher one from the UNDERCURRENT API.
+//! optionally replaced by a fresher one from the AppAratus API.
 
 use dioxus::prelude::*;
 use std::rc::Rc;
-use undercurrent_core::{Dataset, Engine};
+use apparatus_core::{Dataset, Engine};
 
 /// Set at build time to sync with a server, e.g.
-/// `UNDERCURRENT_API=https://api.example.com dx build`.
-pub const API_BASE: Option<&str> = option_env!("UNDERCURRENT_API");
+/// `APPARATUS_API=https://api.example.com dx build`.
+pub const API_BASE: Option<&str> = option_env!("APPARATUS_API");
 
 #[derive(Clone, PartialEq)]
 pub enum Source {
@@ -25,7 +25,7 @@ pub struct Store {
 
 impl Store {
     pub fn embedded() -> Self {
-        Self { engine: Rc::new(undercurrent_core::embedded()), source: Source::Embedded }
+        Self { engine: Rc::new(apparatus_core::embedded()), source: Source::Embedded }
     }
 
     pub fn source_label(&self) -> String {

@@ -1,7 +1,7 @@
 use crate::components::*;
 use crate::store::{use_store, Source, API_BASE};
 use dioxus::prelude::*;
-use undercurrent_core::{analysis::SATURATION_LINE, Stage};
+use apparatus_core::{analysis::SATURATION_LINE, Stage};
 
 #[component]
 pub fn Manifesto() -> Element {
@@ -21,7 +21,7 @@ pub fn Manifesto() -> Element {
             PageHead {
                 kicker: "MANIFESTO",
                 title: "Early is a practice, not a pose.",
-                sub: "UNDERCURRENT tracks how culture moves from basements to billboards — so you can find things while they still mean something, and let go when they stop.",
+                sub: "AppAratus tracks how culture moves from basements to billboards — so you can find things while they still mean something, and let go when they stop.",
             }
             div { class: "two-col",
                 section { class: "block",

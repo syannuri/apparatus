@@ -48,8 +48,8 @@ pub fn Shell() -> Element {
         header { class: "top",
             Link { class: "logo", to: Route::Radar {},
                 span { class: "logo-mark", "≈" }
-                "UNDER"
-                em { "current" }
+                "APP"
+                em { "Aratus" }
             }
             nav { class: "nav",
                 for (label, icon) in NAV {
@@ -82,7 +82,7 @@ pub fn Shell() -> Element {
         }
         main { class: "main", Outlet::<Route> {} }
         footer { class: "foot",
-            span { "UNDERCURRENT — trend intelligence for people who leave before it gets popular." }
+            span { "AppAratus — trend intelligence for people who leave before it gets popular." }
             span { "Built in Rust · Web · iOS · Android" }
         }
     }

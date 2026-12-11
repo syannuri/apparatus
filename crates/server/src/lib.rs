@@ -1,4 +1,4 @@
-//! HTTP layer. All logic lives in `undercurrent-core`; this crate only maps
+//! HTTP layer. All logic lives in `apparatus-core`; this crate only maps
 //! query strings to engine calls and engine results to JSON.
 
 use axum::{
@@ -16,7 +16,7 @@ use tower_http::{
     services::{ServeDir, ServeFile},
     trace::TraceLayer,
 };
-use undercurrent_core::{CatalogKind, CatalogQuery, Domain, Engine, SortKey, Stage, TrendQuery};
+use apparatus_core::{CatalogKind, CatalogQuery, Domain, Engine, SortKey, Stage, TrendQuery};
 
 type AppState = Arc<Engine>;
 
@@ -170,7 +170,7 @@ mod tests {
     use tower::ServiceExt;
 
     async fn get_json(uri: &str) -> (StatusCode, serde_json::Value) {
-        let app = router(Arc::new(undercurrent_core::embedded()), None);
+        let app = router(Arc::new(apparatus_core::embedded()), None);
         let res = app.oneshot(Request::get(uri).body(Body::empty()).unwrap()).await.unwrap();
         let status = res.status();
         let bytes = res.into_body().collect().await.unwrap().to_bytes();

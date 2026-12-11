@@ -1,17 +1,17 @@
 [application]
-name = "undercurrent"
+name = "apparatus"
 default_platform = "web"
 out_dir = "dist"
 asset_dir = "assets"
 
 [web.app]
-title = "UNDERCURRENT — trend intelligence for the early"
+title = "AppAratus — trend intelligence for the early"
 
 [web.watcher]
 reload_html = true
 watch_path = ["src", "assets"]
 
 [bundle]
-identifier = "app.undercurrent.mobile"
-publisher = "Undercurrent"
+identifier = "app.apparatus.mobile"
+publisher = "AppAratus"
 short_description = "Track fashion, music, art and subculture trends before they go mainstream."

@@ -1,5 +1,5 @@
 [package]
-name = "undercurrent-core"
+name = "apparatus-core"
 description = "Domain model, curated seed dataset and trend-analysis engine shared by server and apps."
 version.workspace = true
 edition.workspace = true

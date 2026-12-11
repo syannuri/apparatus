@@ -2,7 +2,7 @@ use crate::components::*;
 use crate::store::use_engine;
 use crate::Route;
 use dioxus::prelude::*;
-use undercurrent_core::{CatalogKind, CatalogQuery, Domain};
+use apparatus_core::{CatalogKind, CatalogQuery, Domain};
 
 #[component]
 pub fn Catalog() -> Element {

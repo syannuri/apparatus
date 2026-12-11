@@ -1,4 +1,4 @@
-/* UNDERCURRENT — editorial dark, acid accent, grain. */
+/* AppAratus — editorial dark, acid accent, grain. */
 :root {
   --bg: #0c0c0b;
   --bg2: #141412;
@@ -34,7 +34,7 @@ h1, h2, h3, h4 { margin: 0; font-weight: 400; }
 /* blur lives on a pseudo-element so the fixed mobile nav inside .top isn't trapped by it */
 .top::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(12,12,11,.86); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 .logo { font-family: var(--mono); font-weight: 600; letter-spacing: .14em; font-size: 14px; display: flex; align-items: baseline; gap: 2px; }
-.logo em { font-family: var(--serif); font-style: italic; font-size: 22px; letter-spacing: 0; color: var(--acid); text-transform: lowercase; margin-left: 2px; }
+.logo em { font-family: var(--serif); font-style: italic; font-size: 22px; letter-spacing: 0; color: var(--acid); margin-left: 1px; }
 .logo-mark { color: var(--acid); margin-right: 8px; font-size: 18px; }
 .nav { display: flex; gap: 4px; margin-left: auto; }
 .nav a { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; padding: 8px 12px; border: 1px solid transparent; color: var(--dim); display: flex; gap: 6px; align-items: center; }

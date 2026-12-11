@@ -1,8 +1,8 @@
-# UNDERCURRENT
+# AppAratus
 
 > Trend intelligence for people who leave before it gets popular.
 
-UNDERCURRENT tracks fashion, music, art, culture and subculture month by month —
+AppAratus tracks fashion, music, art, culture and subculture month by month —
 from the first basement show to the fast-fashion rack — and tells you whether a
 signal is still worth following or already sold out. English UI, editorial /
 anti-mainstream visual language. **100 % Rust**: one shared analysis engine, one
@@ -12,15 +12,15 @@ REST API, one UI codebase for Web, Android, iOS and desktop.
 
 ```
 crates/
-├── core/    undercurrent-core   domain model · curated dataset · analysis engine (no I/O, compiles to wasm)
-├── server/  undercurrent-server REST API (axum) + serves the built web app
-└── app/     undercurrent-app    UI (Dioxus 0.7): web · android · ios · desktop
+├── core/    apparatus-core   domain model · curated dataset · analysis engine (no I/O, compiles to wasm)
+├── server/  apparatus-server REST API (axum) + serves the built web app
+└── app/     apparatus-app    UI (Dioxus 0.7): web · android · ios · desktop
 ```
 
 - The **app is offline-first**: it embeds the dataset and runs the same `core`
-  engine locally. If built with `UNDERCURRENT_API=<url>`, it syncs
+  engine locally. If built with `APPARATUS_API=<url>`, it syncs
   `GET /api/dataset` on launch and recomputes everything on-device.
-- The **server** can load any dataset JSON (`UNDERCURRENT_DATA=path.json`, same
+- The **server** can load any dataset JSON (`APPARATUS_DATA=path.json`, same
   shape as `/api/dataset`), so real ingestion only needs to produce that file.
 
 ## Analysis model
@@ -58,7 +58,7 @@ Dioxus CLI `cargo install dioxus-cli@0.7.10 --locked` (or `cargo binstall dioxus
 Keep the `dx` version equal to the `dioxus` crate version in `Cargo.lock`.
 
 ```bash
-cargo test --workspace --exclude undercurrent-app   # engine + API tests
+cargo test --workspace --exclude apparatus-app   # engine + API tests
 ```
 
 ```bash
@@ -66,14 +66,14 @@ cd crates/app && dx serve --platform web            # web app with hot reload, o
 ```
 
 ```bash
-cargo run -p undercurrent-server                    # API on http://localhost:8787/api
+cargo run -p apparatus-server                    # API on http://localhost:8787/api
 ```
 
 Production web build served by the API on one port:
 
 ```bash
 cd crates/app && dx build --platform web --release && cd ../..
-UNDERCURRENT_STATIC=target/dx/undercurrent-app/release/web/public cargo run -p undercurrent-server --release
+APPARATUS_STATIC=target/dx/apparatus-app/release/web/public cargo run -p apparatus-server --release
 ```
 
 Mobile (needs Android SDK/NDK or Xcode on your machine):
@@ -86,7 +86,7 @@ cd crates/app && dx serve --platform android
 cd crates/app && dx serve --platform ios
 ```
 
-Point an app at a server: `UNDERCURRENT_API=https://your-host dx build --platform android`.
+Point an app at a server: `APPARATUS_API=https://your-host dx build --platform android`.
 
 ### API
 

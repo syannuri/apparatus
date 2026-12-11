@@ -2,7 +2,7 @@ use crate::components::*;
 use crate::store::use_engine;
 use crate::Route;
 use dioxus::prelude::*;
-use undercurrent_core::Stage;
+use apparatus_core::Stage;
 
 #[component]
 pub fn Radar() -> Element {

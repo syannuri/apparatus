@@ -1,4 +1,4 @@
-//! UNDERCURRENT — one Rust codebase for Web, Android, iOS and desktop.
+//! AppAratus — one Rust codebase for Web, Android, iOS and desktop.
 
 mod components;
 mod pages;

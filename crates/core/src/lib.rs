@@ -1,7 +1,7 @@
-//! # undercurrent-core
+//! # apparatus-core
 //!
-//! Shared by the HTTP API (`undercurrent-server`) and the Web / Mobile app
-//! (`undercurrent-app`), so every client computes exactly the same analysis —
+//! Shared by the HTTP API (`apparatus-server`) and the Web / Mobile app
+//! (`apparatus-app`), so every client computes exactly the same analysis —
 //! and the app can run fully offline on the embedded dataset.
 
 pub mod analysis;

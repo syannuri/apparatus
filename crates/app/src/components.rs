@@ -2,7 +2,7 @@
 
 use crate::Route;
 use dioxus::prelude::*;
-use undercurrent_core::{analysis::SATURATION_LINE, Domain, SignalPoint, Stage, TrendSummary};
+use apparatus_core::{analysis::SATURATION_LINE, Domain, SignalPoint, Stage, TrendSummary};
 
 pub fn fmt_velocity(v: f32) -> String {
     if v > 0.3 {
