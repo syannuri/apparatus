@@ -1,0 +1,12 @@
+[package]
+name = "undercurrent-core"
+description = "Domain model, curated seed dataset and trend-analysis engine shared by server and apps."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

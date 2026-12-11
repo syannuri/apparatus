@@ -1,0 +1,17 @@
+[package]
+name = "undercurrent-app"
+description = "UNDERCURRENT — Web, Android, iOS and desktop client (Dioxus)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+undercurrent-core.workspace = true
+dioxus = { version = "0.7", features = ["router"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+
+[features]
+default = ["web"]
+web = ["dioxus/web"]
+desktop = ["dioxus/desktop"]
+mobile = ["dioxus/mobile"]

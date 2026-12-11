@@ -1,0 +1,17 @@
+[application]
+name = "undercurrent"
+default_platform = "web"
+out_dir = "dist"
+asset_dir = "assets"
+
+[web.app]
+title = "UNDERCURRENT — trend intelligence for the early"
+
+[web.watcher]
+reload_html = true
+watch_path = ["src", "assets"]
+
+[bundle]
+identifier = "app.undercurrent.mobile"
+publisher = "Undercurrent"
+short_description = "Track fashion, music, art and subculture trends before they go mainstream."
