@@ -14,6 +14,7 @@ REST API, one UI codebase for Web, Android, iOS and desktop.
 crates/
 ├── core/    apparatus-core   domain model · curated dataset · analysis engine (no I/O, compiles to wasm)
 ├── server/  apparatus-server REST API (axum) + PostgreSQL (sqlx) + serves the built web app
+├── ingest/  apparatus-ingest  collects real signals (Wikipedia, YouTube, Discogs) into PostgreSQL
 └── app/     apparatus-app    UI (Dioxus 0.7): web · android · ios · desktop
 ```
 
@@ -89,6 +90,50 @@ Each trend has two monthly series, normalised 0–100:
 | Forecast | 6-month damped projection (momentum decays 12 %/month) |
 | Window closes | first forecast month where mainstream crosses 60 |
 | Next wave | open trends that are related or in the same field, ranked by Underground Index |
+
+## Real data ingestion (`apparatus-ingest`)
+
+```
+external APIs ──► source_readings (raw, per metric) ──► normalise (log scale → 0–100) ──► signals ──► API reload
+```
+
+| Source | Metric | Series | Key | Granularity |
+|---|---|---|---|---|
+| Wikimedia Pageviews API | `wikipedia_pageviews` — monthly views of mapped English Wikipedia articles | mainstream | none (optional `WIKIMEDIA_TOKEN`) | monthly, full backfill |
+| YouTube Data API v3 `search.list` | `youtube_videos` — videos published in the month for a query (YouTube's estimate) | mainstream | `YOUTUBE_API_KEY` | monthly; 100 quota units per call |
+| Discogs `database/search` | `discogs_releases_ytd` — releases with the style dated this year, snapshotted monthly; the month-to-month increase is the signal | niche | `DISCOGS_TOKEN` | needs two monthly runs |
+
+- **Mapping & scales:** `crates/ingest/sources.toml` maps each trend to Wikipedia
+  articles, YouTube queries and Discogs styles, and sets each metric's `floor`
+  (scores 0) and `ceiling` (scores 100). Curators edit this file by pull request.
+- **Only measured series change.** If a month has a new mainstream value but no
+  niche value, the stored niche value stays. A brand-new month carries the
+  previous value forward and labels it `carried`.
+- **Provenance:** every `signals` row records `niche_source` / `mainstream_source`
+  (`model`, `api`, `carried`, or the ingest metrics used). Raw values stay in
+  `source_readings` so scores can be recomputed after recalibrating.
+- Requests identify themselves with a `User-Agent` naming this repository
+  (Wikimedia and Discogs require one). Discogs calls are spaced to its
+  60 requests/minute limit. The YouTube key is sent as a header, not in the URL.
+  When Wikimedia answers HTTP 429, the run stops calling it.
+
+```bash
+cargo run -p apparatus-ingest -- --dry-run                         # collect + show scores, write nothing
+cargo run -p apparatus-ingest -- --source wikipedia --from 2024-01 # backfill Wikipedia history
+cargo run -p apparatus-ingest                                      # monthly run (last complete month)
+cargo run -p apparatus-ingest -- --skip-collect                    # re-score stored readings after editing sources.toml
+```
+
+Schedule the monthly run (e.g. cron on the 2nd of each month) with
+`DATABASE_URL`, the keys, and `APPARATUS_API` + `APPARATUS_ADMIN_TOKEN` so the
+running server reloads. **Calibrate first:** the default `floor` / `ceiling`
+values are guesses; compare a dry run with your sense of each trend before writing.
+
+**Known limits:** Wikipedia views measure general awareness, so long-established
+genres (e.g. shoegaze, hardcore punk) score higher than their *current* trend
+heat. Trends without a specific article are left to other sources. Shared
+cloud IPs are frequently rate-limited by Wikimedia; run ingest from your own
+machine or server.
 
 ## Screens
 
@@ -168,11 +213,11 @@ Manifesto screen.
 
 ### Data roadmap (to make the signals real)
 
-1. `crates/ingest` worker that writes the dataset JSON on a schedule.
-2. Niche sources: Bandcamp tag pages, Discogs marketplace/wantlist counts, Reddit /
-   forum mention counts, RA / small-venue line-ups, Grailed / Vinted resale listings.
-3. Mainstream sources: Google Trends, Spotify/Apple chart presence, fast-fashion
-   catalogue keyword counts, mainstream-press mentions, short-video hashtag volume.
+1. ~~`crates/ingest` worker~~ ✓ Wikipedia, YouTube, Discogs.
+2. More niche sources (official APIs only): Reddit subreddit activity (OAuth), Last.fm
+   tag reach, Discogs wantlists, small-venue line-ups.
+3. More mainstream sources: chart presence, fast-fashion catalogue keyword counts,
+   mainstream-press mentions.
 4. Per-source normalisation (rolling percentile → 0–100), weighted blend per series;
    write monthly points with `PUT /api/admin/trends/{id}/signals?source=<source>`.
 5. ~~Persist history in PostgreSQL~~ ✓ done; next: keep raw per-source readings in their own table.

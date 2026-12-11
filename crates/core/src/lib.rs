@@ -85,6 +85,16 @@ mod integrity {
         let records = e.catalog(&CatalogQuery { kind: Some(CatalogKind::Record), ..Default::default() });
         assert!(records.iter().all(|c| c.item.kind == CatalogKind::Record));
         assert_eq!(e.pulse().len(), 5);
+        // Pulse is aligned by calendar month even when one trend has an extra month.
+        let mut ds = seed::dataset();
+        let funkot = ds.trends.iter_mut().find(|t| t.id == "funkot").unwrap();
+        funkot.signals.push(SignalPoint { period: Period::new(2027, 1), niche: 90.0, mainstream: 10.0 });
+        let pulse = Engine::new(ds).pulse();
+        let music = pulse.iter().find(|p| p.domain == Domain::Music).unwrap();
+        let last = music.series.last().unwrap();
+        assert_eq!(last.period, Period::new(2027, 1));
+        assert_eq!(last.niche, 90.0, "only funkot has January");
+        assert_eq!(music.series[music.series.len() - 2].period, Period::new(2026, 12));
         let json = serde_json::to_string(e.dataset()).unwrap();
         let back: Dataset = serde_json::from_str(&json).unwrap();
         assert_eq!(&back, e.dataset());

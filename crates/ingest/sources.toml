@@ -1,0 +1,174 @@
+# AppAratus ingest configuration.
+#
+# Each metric is turned into a 0–100 score on a log scale:
+#   value <= floor → 0, value >= ceiling → 100, log-interpolated in between.
+# Scores of the same series are averaged by weight; the result overwrites only that
+# series in `signals` for that month. The other series keeps its stored value.
+#
+# The floor/ceiling values are first guesses. Calibrate them with a dry run
+# (`apparatus-ingest --dry-run`) before writing.
+
+[metrics.wikipedia_pageviews]
+# Monthly views of English Wikipedia articles (Wikimedia REST API, no key).
+# Measures general public attention → mainstream.
+series = "mainstream"
+floor = 1000
+ceiling = 1000000
+
+[metrics.youtube_videos]
+# Videos published in the month matching a search (YouTube Data API v3, key required).
+# totalResults is YouTube's estimate. 100 quota units per call; default quota 10 000/day.
+series = "mainstream"
+floor = 30
+ceiling = 30000
+
+[metrics.discogs_releases_ytd]
+# Releases with this style and the current year in the Discogs database (token required),
+# snapshotted once a month; the month-to-month increase is the niche signal.
+series = "niche"
+kind = "ytd_snapshot"
+floor = 1
+ceiling = 300
+
+# ── Trend → queries. Leave a list out when no specific source exists. ──────────
+# Titles marked `verify` have not been checked against the live source yet;
+# missing ones are reported and skipped at run time.
+
+[trends.nugaze]
+wikipedia = ["Shoegaze"]
+youtube = ["shoegaze"]
+discogs_styles = ["Shoegaze"]
+
+[trends.slowcore]
+wikipedia = ["Slowcore"]
+youtube = ["slowcore"]
+
+[trends.dungeon-synth]
+wikipedia = ["Dungeon synth"]
+youtube = ["dungeon synth"]
+discogs_styles = ["Dungeon Synth"]
+
+[trends.digicore]
+wikipedia = ["Hyperpop", "Digicore"]
+youtube = ["hyperpop"]
+discogs_styles = ["Hyperpop"] # verify
+
+[trends.jersey-club]
+wikipedia = ["Jersey club"]
+youtube = ["jersey club"]
+discogs_styles = ["Jersey Club"]
+
+[trends.funkot]
+wikipedia = ["Funkot"]
+youtube = ["funkot"]
+discogs_styles = ["Funkot"] # verify
+
+[trends.baile-experimental]
+wikipedia = ["Funk carioca"]
+youtube = ["funk mandelão", "bruxaria funk"]
+discogs_styles = ["Baile Funk"]
+
+[trends.amapiano]
+wikipedia = ["Amapiano"]
+youtube = ["amapiano"]
+discogs_styles = ["Amapiano"]
+
+[trends.midwest-emo]
+wikipedia = ["Midwest emo"]
+youtube = ["midwest emo"]
+discogs_styles = ["Emo"]
+
+[trends.witch-house]
+wikipedia = ["Witch house (genre)"]
+youtube = ["witch house music"]
+discogs_styles = ["Witch House"]
+
+[trends.ambient-jungle]
+youtube = ["ambient jungle", "atmospheric jungle"]
+discogs_styles = ["Jungle"]
+
+[trends.hardgroove]
+youtube = ["hardgroove techno"]
+
+[trends.gabber-dangdut]
+wikipedia = ["Gabber Modus Operandi"] # verify
+youtube = ["dangdut gabber", "gabber modus operandi"]
+discogs_styles = ["Dangdut"]
+
+[trends.hardcore-revival]
+wikipedia = ["Hardcore punk"]
+youtube = ["hardcore punk"]
+discogs_styles = ["Hardcore"]
+
+[trends.neo-cybergoth]
+wikipedia = ["Cybergoth"]
+youtube = ["cybergoth"]
+discogs_styles = ["EBM"]
+
+[trends.cottagecore]
+wikipedia = ["Cottagecore"]
+youtube = ["cottagecore"]
+
+[trends.frutiger-aero]
+wikipedia = ["Frutiger Aero"]
+youtube = ["frutiger aero"]
+
+[trends.solarpunk]
+wikipedia = ["Solarpunk"]
+youtube = ["solarpunk"]
+
+[trends.brutalist-web]
+wikipedia = ["Brutalist web design"] # verify
+youtube = ["brutalist web design"]
+
+[trends.blokecore]
+wikipedia = ["Blokecore"]
+youtube = ["blokecore"]
+
+[trends.indie-sleaze]
+wikipedia = ["Indie sleaze"]
+youtube = ["indie sleaze"]
+
+[trends.whimsigoth]
+wikipedia = ["Whimsigoth"] # verify
+youtube = ["whimsigoth"]
+
+[trends.visible-mending]
+wikipedia = ["Visible mending", "Sashiko", "Boro (textile)"] # verify
+youtube = ["visible mending", "sashiko"]
+
+[trends.xerox-zine]
+wikipedia = ["Zine", "Risograph"]
+youtube = ["zine making", "risograph print"]
+
+[trends.listening-bars]
+wikipedia = ["Jazz kissa"]
+youtube = ["listening bar"]
+
+[trends.soft-techwear]
+wikipedia = ["Techwear"] # verify
+youtube = ["techwear outfit"]
+
+[trends.office-siren]
+youtube = ["office siren"]
+
+[trends.dumbphone]
+youtube = ["dumbphone"]
+
+[trends.run-club]
+youtube = ["run club"]
+
+[trends.analog-revival]
+youtube = ["film camera", "minidisc"]
+
+[trends.concrete-monastic]
+youtube = ["monastic fashion"]
+
+[trends.patchwork-upcycle]
+youtube = ["patchwork upcycle"]
+
+[trends.batik-deconstructed]
+youtube = ["batik modern streetwear"]
+
+[trends.proof-of-hand]
+youtube = ["linocut process"]

@@ -242,11 +242,11 @@ async fn upsert_signals(conn: &mut PgConnection, trend_id: &str, points: &[Signa
     let niche: Vec<f32> = points.iter().map(|p| p.niche).collect();
     let mainstream: Vec<f32> = points.iter().map(|p| p.mainstream).collect();
     sqlx::query(
-        "INSERT INTO signals (trend_id, period, niche, mainstream, source)
-         SELECT $1, p, n, m, $5 FROM UNNEST($2::text[], $3::real[], $4::real[]) AS x(p, n, m)
+        "INSERT INTO signals (trend_id, period, niche, mainstream, source, niche_source, mainstream_source)
+         SELECT $1, p, n, m, $5, $5, $5 FROM UNNEST($2::text[], $3::real[], $4::real[]) AS x(p, n, m)
          ON CONFLICT (trend_id, period) DO UPDATE SET
-            niche = EXCLUDED.niche, mainstream = EXCLUDED.mainstream,
-            source = EXCLUDED.source, recorded_at = now()",
+            niche = EXCLUDED.niche, mainstream = EXCLUDED.mainstream, source = EXCLUDED.source,
+            niche_source = EXCLUDED.source, mainstream_source = EXCLUDED.source, recorded_at = now()",
     )
     .bind(trend_id)
     .bind(&periods)

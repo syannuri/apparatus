@@ -318,16 +318,19 @@ impl Engine {
             .map(|domain| {
                 let members: Vec<&Trend> = self.dataset.trends.iter().filter(|t| t.domain == domain).collect();
                 let n = members.len().max(1) as f32;
-                let len = members.iter().map(|t| t.signals.len()).min().unwrap_or(0);
-                let series = (0..len)
-                    .map(|i| {
-                        let pick = |t: &&Trend| t.signals[t.signals.len() - len + i];
-                        SignalPoint {
-                            period: pick(&members[0]).period,
-                            niche: members.iter().map(|t| pick(t).niche).sum::<f32>() / n,
-                            mainstream: members.iter().map(|t| pick(t).mainstream).sum::<f32>() / n,
-                        }
-                    })
+                // Average by calendar month, over the trends that have data for it.
+                let mut by_month: std::collections::BTreeMap<Period, (f32, f32, u32)> = Default::default();
+                for t in &members {
+                    for p in &t.signals {
+                        let e = by_month.entry(p.period).or_default();
+                        e.0 += p.niche;
+                        e.1 += p.mainstream;
+                        e.2 += 1;
+                    }
+                }
+                let series = by_month
+                    .into_iter()
+                    .map(|(period, (sn, sm, c))| SignalPoint { period, niche: sn / c as f32, mainstream: sm / c as f32 })
                     .collect();
                 let summaries: Vec<TrendSummary> = members.iter().filter_map(|t| self.summary(&t.id)).collect();
                 let avg_underground = summaries.iter().map(|s| s.metrics.underground).sum::<f32>() / n;

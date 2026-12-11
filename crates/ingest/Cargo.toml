@@ -1,0 +1,23 @@
+[package]
+name = "apparatus-ingest"
+description = "Collects real signals (Wikipedia, YouTube, Discogs) and writes them to the AppAratus database."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+apparatus-core.workspace = true
+apparatus-server = { path = "../server" }
+serde.workspace = true
+serde_json.workspace = true
+clap = { version = "4", features = ["derive", "env"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
+toml = "0.8"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+anyhow = "1"
+
+[dev-dependencies]
+axum = "0.8"
