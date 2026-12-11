@@ -13,15 +13,63 @@ REST API, one UI codebase for Web, Android, iOS and desktop.
 ```
 crates/
 ├── core/    apparatus-core   domain model · curated dataset · analysis engine (no I/O, compiles to wasm)
-├── server/  apparatus-server REST API (axum) + serves the built web app
+├── server/  apparatus-server REST API (axum) + PostgreSQL (sqlx) + serves the built web app
 └── app/     apparatus-app    UI (Dioxus 0.7): web · android · ios · desktop
 ```
 
 - The **app is offline-first**: it embeds the dataset and runs the same `core`
   engine locally. If built with `APPARATUS_API=<url>`, it syncs
   `GET /api/dataset` on launch and recomputes everything on-device.
-- The **server** can load any dataset JSON (`APPARATUS_DATA=path.json`, same
-  shape as `/api/dataset`), so real ingestion only needs to produce that file.
+- The **server** stores everything in **PostgreSQL** when `DATABASE_URL` is set
+  (migrations run on start, an empty database is seeded). Without it, the server
+  runs read-only in memory from the embedded set or `APPARATUS_DATA=path.json`.
+
+## Database (PostgreSQL)
+
+Schema: `crates/server/migrations/0001_init.sql`, applied automatically on start.
+
+| Table | Holds |
+|---|---|
+| `trends` | editorial fields, genres/tags/references/palette (`TEXT[]`), soft `related` links, display `position` |
+| `signals` | one row per trend per month (`'YYYY-MM'`): `niche`, `mainstream` (0–100, checked), `source`, `recorded_at` |
+| `catalog_items` | catalog entries, FK → `trends` |
+| `scenes`, `scene_trends` | constellations and their ordered members |
+| `dataset_meta` | dataset-level provenance note |
+
+Deleting a trend cascades to its signals, catalog items and scene memberships.
+After every write the in-memory analysis engine is rebuilt from the database,
+so `as_of`, stages and forecasts always reflect the stored data.
+
+```bash
+docker compose up -d                       # or any PostgreSQL 14+
+cp .env.example .env && set -a && . ./.env && set +a
+cargo run -p apparatus-server --release    # migrates + seeds on first start
+```
+
+### Admin API (writes)
+
+Enabled when both `DATABASE_URL` and `APPARATUS_ADMIN_TOKEN` are set. Send
+`Authorization: Bearer $APPARATUS_ADMIN_TOKEN`. Bodies use the same JSON shapes
+as the read API. `?source=` labels where signal points came from (default `api`).
+
+| Endpoint | Description |
+|---|---|
+| `PUT /api/admin/trends/{id}` | create/update a trend (+ any `signals` in the body) |
+| `PUT /api/admin/trends/{id}/signals?source=bandcamp` | upsert monthly points `[{"period":"2027-01","niche":40,"mainstream":5}]` |
+| `DELETE /api/admin/trends/{id}` | delete trend (cascades) |
+| `PUT` / `DELETE /api/admin/catalog/{id}` | catalog item |
+| `PUT` / `DELETE /api/admin/scenes/{id}` | scene with ordered `trend_ids` |
+| `POST /api/admin/import?source=...` | upsert a whole dataset JSON |
+| `POST /api/admin/reload` | rebuild the engine from the database |
+
+```bash
+curl -X PUT "localhost:8787/api/admin/trends/funkot/signals?source=manual" \
+  -H "Authorization: Bearer $APPARATUS_ADMIN_TOKEN" -H "content-type: application/json" \
+  -d '[{"period":"2027-01","niche":71,"mainstream":4}]'
+```
+
+Invalid values (signal outside 0–100, unknown domain/kind, catalog item for a
+missing trend) are rejected by database constraints with HTTP 400.
 
 ## Analysis model
 
@@ -61,6 +109,13 @@ Keep the `dx` version equal to the `dioxus` crate version in `Cargo.lock`.
 cargo test --workspace --exclude apparatus-app   # engine + API tests
 ```
 
+PostgreSQL integration tests (each creates and drops its own throwaway database;
+skipped when the variable is unset):
+
+```bash
+TEST_DATABASE_URL=postgres://apparatus:apparatus@localhost:5432/apparatus cargo test -p apparatus-server
+```
+
 ```bash
 cd crates/app && dx serve --platform web            # web app with hot reload, offline dataset
 ```
@@ -92,7 +147,7 @@ Point an app at a server: `APPARATUS_API=https://your-host dx build --platform a
 
 | Endpoint | Description |
 |---|---|
-| `GET /api/health` | status + counts |
+| `GET /api/health` | status, storage (`postgres` / `memory`), counts |
 | `GET /api/dataset` | full dataset (what the apps sync) |
 | `GET /api/radar?limit=10` | open trends ranked by underground × momentum |
 | `GET /api/pulse` | per-field averaged series + top open trend |
@@ -118,7 +173,8 @@ Manifesto screen.
    forum mention counts, RA / small-venue line-ups, Grailed / Vinted resale listings.
 3. Mainstream sources: Google Trends, Spotify/Apple chart presence, fast-fashion
    catalogue keyword counts, mainstream-press mentions, short-video hashtag volume.
-4. Per-source normalisation (rolling percentile → 0–100), weighted blend per series.
-5. Persist history in Postgres/SQLite; keep `/api/dataset` as the contract.
+4. Per-source normalisation (rolling percentile → 0–100), weighted blend per series;
+   write monthly points with `PUT /api/admin/trends/{id}/signals?source=<source>`.
+5. ~~Persist history in PostgreSQL~~ ✓ done; next: keep raw per-source readings in their own table.
 6. Editor UI for curators to add trends, references and catalog items; user
    accounts, saved trends and alerts when a followed trend's window starts closing.

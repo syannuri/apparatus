@@ -257,6 +257,25 @@ impl PriceBand {
             PriceBand::Archive => "◆ archive",
         }
     }
+
+    pub fn slug(self) -> &'static str {
+        match self {
+            PriceBand::Thrift => "thrift",
+            PriceBand::Mid => "mid",
+            PriceBand::Investment => "investment",
+            PriceBand::Archive => "archive",
+        }
+    }
+}
+
+impl FromStr for PriceBand {
+    type Err = String;
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        [PriceBand::Thrift, PriceBand::Mid, PriceBand::Investment, PriceBand::Archive]
+            .into_iter()
+            .find(|p| p.slug().eq_ignore_ascii_case(s.trim()))
+            .ok_or_else(|| format!("unknown price band `{s}`"))
+    }
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
