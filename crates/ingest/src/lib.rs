@@ -15,6 +15,15 @@ use sources::Reading;
 use std::collections::BTreeSet;
 use std::time::Duration;
 
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn api_base_accepts_host_port() {
+        assert_eq!(super::api_base("apparatus-api:10000"), "http://apparatus-api:10000");
+        assert_eq!(super::api_base("https://x.onrender.com/"), "https://x.onrender.com");
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, clap::ValueEnum)]
 pub enum Source {
     Wikipedia,
@@ -194,10 +203,20 @@ pub async fn run(opts: &Options, pool: Option<&sqlx::PgPool>) -> Result<Report> 
     Ok(report)
 }
 
+/// `host:port` (as Render's private network exposes it) or a full URL → base URL.
+pub fn api_base(api: &str) -> String {
+    let api = api.trim().trim_end_matches('/');
+    if api.contains("://") {
+        api.to_string()
+    } else {
+        format!("http://{api}")
+    }
+}
+
 /// Ask a running API server to rebuild its engine from the database.
 pub async fn reload_api(api: &str, token: &str) -> Result<()> {
     sources::http_client()
-        .post(format!("{}/api/admin/reload", api.trim_end_matches('/')))
+        .post(format!("{}/api/admin/reload", api_base(api)))
         .bearer_auth(token)
         .send()
         .await?

@@ -1,0 +1,70 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# Dashboard → New → Blueprint → pick this repository.
+#
+# Creates:
+#   apparatus-db      PostgreSQL 16
+#   apparatus-api     API server (migrates + seeds the database on first start)
+#   apparatus-ingest  monthly data collection (Wikipedia, YouTube, Discogs)
+#
+# All in Singapore, the region closest to Indonesia; services and database must share a region.
+# Plans and prices change: check https://render.com/pricing before applying.
+
+databases:
+  - name: apparatus-db
+    plan: free # expires after a trial period on Render; switch to a paid plan to keep data
+    region: singapore
+    databaseName: apparatus
+    user: apparatus
+    postgresMajorVersion: "16"
+
+services:
+  - type: web
+    name: apparatus-api
+    runtime: docker
+    plan: free # sleeps when idle: the first request after a pause takes ~1 minute
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: apparatus-db
+          property: connectionString
+      - key: APPARATUS_ADMIN_TOKEN
+        generateValue: true
+      - key: RUST_LOG
+        value: info
+
+  - type: cron
+    name: apparatus-ingest
+    runtime: docker
+    plan: starter # cron jobs have no free plan
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerCommand: apparatus-ingest
+    schedule: "17 3 2 * *" # 03:17 UTC on the 2nd of every month
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: apparatus-db
+          property: connectionString
+      # Start in dry-run: runs only log what they would write. After checking the
+      # scores in the job logs (and tuning crates/ingest/sources.toml), set to "false".
+      - key: APPARATUS_INGEST_DRY_RUN
+        value: "true"
+      - key: APPARATUS_API
+        fromService:
+          type: web
+          name: apparatus-api
+          property: hostport
+      - key: APPARATUS_ADMIN_TOKEN
+        fromService:
+          type: web
+          name: apparatus-api
+          envVarKey: APPARATUS_ADMIN_TOKEN
+      # Entered in the dashboard; leave empty to skip that source.
+      - key: YOUTUBE_API_KEY
+        sync: false
+      - key: DISCOGS_TOKEN
+        sync: false

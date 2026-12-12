@@ -32,8 +32,8 @@ struct Args {
     /// Only these trend ids (repeatable). Default: all configured.
     #[arg(long = "trend")]
     trends: Vec<String>,
-    /// Collect and print, but write nothing.
-    #[arg(long)]
+    /// Collect and print, but write nothing. Env: APPARATUS_INGEST_DRY_RUN=true|false.
+    #[arg(long, env = "APPARATUS_INGEST_DRY_RUN")]
     dry_run: bool,
     /// Do not call external APIs; re-normalise readings already stored.
     #[arg(long)]
@@ -50,7 +50,7 @@ struct Args {
     youtube_max_calls: usize,
     #[arg(long, env = "DISCOGS_TOKEN", hide_env_values = true)]
     discogs_token: Option<String>,
-    /// Running API to reload after writing, e.g. http://localhost:8787
+    /// Running API to reload after writing: a URL or host:port, e.g. http://localhost:8787
     #[arg(long, env = "APPARATUS_API")]
     api: Option<String>,
     #[arg(long, env = "APPARATUS_ADMIN_TOKEN", hide_env_values = true)]

@@ -7,7 +7,11 @@ use apparatus_core::{Dataset, Engine};
 
 /// Set at build time to sync with a server, e.g.
 /// `APPARATUS_API=https://api.example.com dx build`.
-pub const API_BASE: Option<&str> = option_env!("APPARATUS_API");
+/// An empty value (e.g. an unset CI variable) means no sync.
+pub const API_BASE: Option<&str> = match option_env!("APPARATUS_API") {
+    Some(s) if !s.is_empty() => Some(s),
+    _ => None,
+};
 
 #[derive(Clone, PartialEq)]
 pub enum Source {

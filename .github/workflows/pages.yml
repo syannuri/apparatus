@@ -36,6 +36,10 @@ jobs:
 
       - name: Build web app
         working-directory: crates/app
+        env:
+          # Repository variable (Settings → Secrets and variables → Actions → Variables),
+          # e.g. https://apparatus-api.onrender.com. Empty: app runs on its embedded dataset.
+          APPARATUS_API: ${{ vars.APPARATUS_API }}
         # Served from https://<user>.github.io/<repo>/
         run: dx build --platform web --release --base-path ${{ github.event.repository.name }}
 
